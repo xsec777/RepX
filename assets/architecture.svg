@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-label="RepX v1.0.1 System Architecture">
+  <title>RepX v1.0.1 System Architecture</title>
+  <defs>
+    <linearGradient id="rbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0d1323"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <radialGradient id="rg1" cx="18%" cy="40%" r="36%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rg2" cx="55%" cy="55%" r="38%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rg3" cx="88%" cy="42%" r="32%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="rdots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#64748b" fill-opacity="0.22"/>
+    </pattern>
+    <linearGradient id="rtop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <marker id="raCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="raEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="raVio" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="raAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fbbf24"/>
+    </marker>
+    <filter id="rsh" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+  <style>
+    .f { font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, sans-serif; }
+    .m { font-family: 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .sub { font-size: 12.5px; fill: #94a3b8; }
+    .col { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+    .ct { font-size: 13.5px; font-weight: 700; fill: #f1f5f9; }
+    .cs { font-size: 11px; fill: #94a3b8; }
+    .chip { font-size: 10.5px; font-weight: 600; }
+    .fl { font-size: 10px; font-weight: 600; }
+    .ft { font-size: 11px; fill: #64748b; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="1199" height="469" rx="18" fill="url(#rbg)" stroke="#1e293b"/>
+  <rect x="1" y="1" width="1198" height="468" rx="18" fill="url(#rdots)"/>
+  <rect x="1" y="1" width="1198" height="468" rx="18" fill="url(#rg1)"/>
+  <rect x="1" y="1" width="1198" height="468" rx="18" fill="url(#rg2)"/>
+  <rect x="1" y="1" width="1198" height="468" rx="18" fill="url(#rg3)"/>
+  <rect x="1" y="0.5" width="1198" height="3.5" rx="2" fill="url(#rtop)"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="f title">RepX · Architecture Overview</text>
+  <text x="36" y="64" class="f sub">Rust + Tauri 2 + React 18 + Monaco · 项目物理隔离 · REST / MCP 双通道协同</text>
+  <g class="m">
+    <rect x="928" y="28" width="76" height="24" rx="12" fill="#064e3b" fill-opacity="0.7" stroke="#10b981" stroke-opacity="0.5"/>
+    <text x="966" y="44" text-anchor="middle" fill="#6ee7b7" class="chip">v1.0.1</text>
+    <rect x="1014" y="28" width="150" height="24" rx="12" fill="#164e63" fill-opacity="0.65" stroke="#06b6d4" stroke-opacity="0.5"/>
+    <text x="1089" y="44" text-anchor="middle" fill="#67e8f9" class="chip">Tauri 2 · SQLite</text>
+  </g>
+  <line x1="36" y1="82" x2="1164" y2="82" stroke="#1e293b"/>
+
+  <!-- Column 1: Frontend UI -->
+  <g filter="url(#rsh)">
+    <rect x="34" y="108" width="290" height="296" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#334155" stroke-width="1.2"/>
+  </g>
+  <rect x="34" y="108" width="290" height="36" rx="14" fill="#164e63" fill-opacity="0.35"/>
+  <rect x="34" y="130" width="290" height="14" fill="#164e63" fill-opacity="0.35"/>
+  <circle cx="52" cy="126" r="4" fill="#22d3ee"/>
+  <text x="64" y="130" fill="#67e8f9" class="f col">DESKTOP UI (REACT 18 + MONACO)</text>
+
+  <rect x="52" y="164" width="254" height="66" rx="10" fill="#131c31" stroke="#06b6d4" stroke-opacity="0.45"/>
+  <rect x="52" y="164" width="4" height="66" rx="2" fill="#06b6d4"/>
+  <text x="68" y="190" class="f ct">多标签 Repeater 工作台</text>
+  <text x="68" y="210" class="m cs">fp-http · cURL · 编解码 · 2x PNG</text>
+
+  <rect x="52" y="244" width="254" height="66" rx="10" fill="#131c31" stroke="#06b6d4" stroke-opacity="0.45"/>
+  <rect x="52" y="244" width="4" height="66" rx="2" fill="#38bdf8"/>
+  <text x="68" y="270" class="f ct">左右双栏 History 审计</text>
+  <text x="68" y="290" class="m cs">实时刷新 · 过滤检索 · 清空 Cookies</text>
+
+  <rect x="52" y="324" width="254" height="62" rx="10" fill="#131c31" stroke="#f59e0b" stroke-opacity="0.45"/>
+  <rect x="52" y="324" width="4" height="62" rx="2" fill="#f59e0b"/>
+  <text x="68" y="349" class="f ct">HaE MarkInfo + 双主题</text>
+  <text x="68" y="369" class="m cs">36/38 规则高亮 · 项目向导 · 字体字号</text>
+
+  <!-- Column 2: Rust Core -->
+  <g filter="url(#rsh)">
+    <rect x="404" y="108" width="356" height="296" rx="14" fill="#0f172a" fill-opacity="0.92" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.3"/>
+  </g>
+  <rect x="404" y="108" width="356" height="36" rx="14" fill="#064e3b" fill-opacity="0.4"/>
+  <rect x="404" y="130" width="356" height="14" fill="#064e3b" fill-opacity="0.4"/>
+  <circle cx="422" cy="126" r="4" fill="#34d399"/>
+  <text x="434" y="130" fill="#6ee7b7" class="f col">RUST CORE (TAURI 2 · src-tauri/src/)</text>
+
+  <rect x="422" y="164" width="320" height="72" rx="10" fill="#131c31" stroke="#10b981" stroke-opacity="0.45"/>
+  <rect x="422" y="164" width="4" height="72" rx="2" fill="#10b981"/>
+  <text x="438" y="190" class="f ct">HTTP 重放引擎</text>
+  <text x="438" y="210" class="m cs">reqwest 0.12 (rustls) · 忽略无效 TLS</text>
+  <text x="438" y="226" class="m cs">HTTP / SOCKS5 代理 · 可选 30x 跟随</text>
+
+  <rect x="422" y="250" width="320" height="66" rx="10" fill="#131c31" stroke="#10b981" stroke-opacity="0.45"/>
+  <rect x="422" y="250" width="4" height="66" rx="2" fill="#34d399"/>
+  <text x="438" y="276" class="f ct">项目隔离 SQLite 存储 (.repx)</text>
+  <text x="438" y="296" class="m cs">db.rs · 独立 CookieJar · UTF-8 安全切片</text>
+
+  <rect x="422" y="330" width="320" height="56" rx="10" fill="#131c31" stroke="#3b82f6" stroke-opacity="0.45"/>
+  <rect x="422" y="330" width="4" height="56" rx="2" fill="#60a5fa"/>
+  <text x="438" y="354" class="f ct">状态总线与权限边界 (capabilities)</text>
+  <text x="438" y="372" class="m cs">state.rs · dialog:open/save · clipboard</text>
+
+  <!-- Column 3: AI Integration & Target -->
+  <g filter="url(#rsh)">
+    <rect x="840" y="108" width="326" height="296" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#334155" stroke-width="1.2"/>
+  </g>
+  <rect x="840" y="108" width="326" height="36" rx="14" fill="#4c1d95" fill-opacity="0.38"/>
+  <rect x="840" y="130" width="326" height="14" fill="#4c1d95" fill-opacity="0.38"/>
+  <circle cx="858" cy="126" r="4" fill="#a78bfa"/>
+  <text x="870" y="130" fill="#ddd6fe" class="f col">AI CHANNELS &amp; TARGET</text>
+
+  <rect x="858" y="164" width="290" height="82" rx="10" fill="#131c31" stroke="#8b5cf6" stroke-opacity="0.55"/>
+  <rect x="858" y="164" width="4" height="82" rx="2" fill="#8b5cf6"/>
+  <text x="874" y="190" class="f ct">本地 REST API (共享活跃项目)</text>
+  <text x="874" y="210" class="m cs">127.0.0.1:18080 (回退 18080–18099)</text>
+  <rect x="874" y="219" width="222" height="18" rx="4" fill="#4c1d95" fill-opacity="0.55"/>
+  <text x="985" y="232" text-anchor="middle" fill="#ddd6fe" class="m chip">5 endpoints · send/history/body</text>
+
+  <rect x="858" y="260" width="290" height="72" rx="10" fill="#131c31" stroke="#c084fc" stroke-opacity="0.45"/>
+  <rect x="858" y="260" width="4" height="72" rx="2" fill="#c084fc"/>
+  <text x="874" y="286" class="f ct">MCP stdio Server (--mcp)</text>
+  <text x="874" y="306" class="m cs">JSON-RPC 2.0 · 4 tools · 独立临时 SQLite</text>
+
+  <rect x="858" y="346" width="290" height="44" rx="10" fill="#17141f" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="874" y="372" class="f ct" style="font-size:12.5px;">AI Agents · 自动化脚本 · 授权目标系统</text>
+
+  <!-- Connectors -->
+  <path d="M 324 222 L 402 222" fill="none" stroke="#22d3ee" stroke-width="2" marker-start="url(#raCyan)" marker-end="url(#raCyan)"/>
+  <rect x="333" y="198" width="60" height="18" rx="4" fill="#0b1120" stroke="#06b6d4" stroke-opacity="0.5"/>
+  <text x="363" y="210" text-anchor="middle" fill="#67e8f9" class="m fl">Tauri IPC</text>
+
+  <path d="M 404 358 L 326 358" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#raEm)"/>
+  <rect x="328" y="334" width="70" height="18" rx="4" fill="#0b1120" stroke="#10b981" stroke-opacity="0.5"/>
+  <text x="363" y="346" text-anchor="middle" fill="#6ee7b7" class="m fl">live event</text>
+
+  <path d="M 760 205 L 856 205" fill="none" stroke="#a78bfa" stroke-width="2" marker-start="url(#raVio)" marker-end="url(#raVio)"/>
+  <rect x="769" y="182" width="68" height="18" rx="4" fill="#0b1120" stroke="#8b5cf6" stroke-opacity="0.5"/>
+  <text x="803" y="194" text-anchor="middle" fill="#ddd6fe" class="f fl">共享 DB</text>
+
+  <path d="M 760 296 L 856 296" fill="none" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#raVio)"/>
+  <rect x="769" y="273" width="68" height="18" rx="4" fill="#0b1120" stroke="#c084fc" stroke-opacity="0.5"/>
+  <text x="803" y="285" text-anchor="middle" fill="#e9d5ff" class="f fl">独立临时</text>
+
+  <path d="M 582 236 L 582 248" stroke="#34d399" stroke-width="1.5" marker-end="url(#raEm)"/>
+  <path d="M 582 316 L 582 328" stroke="#34d399" stroke-width="1.5" marker-end="url(#raEm)"/>
+  <path d="M 1003 332 L 1003 344" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#raAmb)"/>
+
+  <!-- Footer -->
+  <line x1="36" y1="426" x2="1164" y2="426" stroke="#1e293b"/>
+  <text x="36" y="447" class="f ft">提示：REST API 实时写入桌面端当前 .repx 并广播 repx://history-updated；--mcp 模式当前使用独立临时库（详见 AI_INTEGRATION.md）。</text>
+  <text x="1164" y="447" text-anchor="end" class="m ft">github.com/xsec777/RepX</text>
+</svg>

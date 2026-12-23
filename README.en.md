@@ -18,6 +18,8 @@
 
 Built with **Rust + Tauri 2 + React 18 + Monaco**, RepX provides isolated `.repx` SQLite project databases, multi-tab HTTP replay, live-refreshing traffic history, HaE rule highlighting (36 active / 38 defined), cURL import/export, codec helpers, screenshot export, dark/light themes, a local REST API (`127.0.0.1:18080`, fallback `18080..=18099`), and a standalone `--mcp` stdio server.
 
+<img src="assets/architecture.svg" alt="RepX v1.0.1 System Architecture" width="100%">
+
 ## Quick Start
 
 ```bash

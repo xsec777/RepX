@@ -25,15 +25,7 @@ RepX 是一款专为安全测试工程师与 AI Agent 协同设计的桌面端 H
 
 ## 系统架构
 
-```mermaid
-flowchart LR
-    UI["React 18 + Monaco<br/>Repeater · History · HaE"] <-->|Tauri IPC| Core["Rust 核心 (Tauri 2)<br/>reqwest 0.12 · CookieJar · SQLite (.repx)"]
-    Core -->|"repx://history-updated"| UI
-    REST["本地 REST API<br/>127.0.0.1:18080 (回退 18080–18099)<br/>共享桌面端当前活跃项目"] <--> Core
-    MCP["--mcp stdio Server<br/>JSON-RPC 2.0 (独立临时 SQLite)"] --> Core
-    AI["AI Agent / 脚本"] <--> REST
-    AI <--> MCP
-```
+<img src="assets/architecture.svg" alt="RepX v1.0.1 System Architecture" width="100%">
 
 ## 核心特性（与代码实现逐项对齐）
 
