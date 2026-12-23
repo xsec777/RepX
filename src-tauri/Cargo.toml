@@ -2,7 +2,12 @@
 name = "repx"
 version = "1.0.0"
 description = "RepX - 下一代轻量级 AI-Native HTTP 重放与流量审计工作台"
-authors = ["RepX"]
+authors = ["RepX Contributors"]
+license = "MIT"
+repository = "https://github.com/xsec777/RepX"
+homepage = "https://github.com/xsec777/RepX"
+keywords = ["http", "repeater", "security", "tauri", "mcp"]
+categories = ["development-tools::debugging"]
 edition = "2021"
 rust-version = "1.77"
 

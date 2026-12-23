@@ -4,6 +4,7 @@
 
 /* 两套配色，全部用 RGB 三元组存 */
 :root {
+  --ink-950: 14 14 16;
   --ink-900: 20 20 20;
   --ink-800: 30 30 30;
   --ink-700: 37 37 38;
@@ -15,6 +16,7 @@
   --fg-dim: 154 154 154;
   --fg-mute: 110 110 110;
 
+  --accent: 78 201 176;
   --accent-green: 46 125 50;
   --accent-green-soft: 78 201 176;
   --accent-orange: 230 81 0;
@@ -50,6 +52,7 @@
 }
 
 :root[data-theme="light"] {
+  --ink-950: 244 246 248;
   --ink-900: 255 255 255;
   --ink-800: 251 251 251;
   --ink-700: 240 240 240;
@@ -61,6 +64,7 @@
   --fg-dim: 75 75 75;
   --fg-mute: 120 120 120;
 
+  --accent: 14 107 79;
   --accent-green: 46 125 50;
   --accent-green-soft: 14 107 79;
   --accent-orange: 176 54 30;
@@ -76,7 +80,7 @@
   --selection-bg: #b3d7ff;
   --editor-bg: #fbfbfb;
 
-  /* 参考图里的命中色：红 #A01010、橙 #B0361E */
+  /* 亮色主题命中色：红 #A01010、橙 #B0361E */
   --hae-red: #a01010;
   --hae-red-bg: rgba(237, 28, 36, 0.13);
   --hae-orange: #b0361e;
@@ -119,7 +123,7 @@
   }
 }
 
-/* 细一点的滚动条，跟参考图那种紧凑感一致 */
+/* 紧凑型滚动条 */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

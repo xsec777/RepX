@@ -450,10 +450,10 @@ export default function App() {
       } else if (e.key.toLowerCase() === "w" && activeView === "repeater") {
         e.preventDefault();
         handleCloseTab(activeTabId);
-      } else if (e.shiftKey && e.key.toLowerCase() === "c") {
+      } else if (e.shiftKey && e.key.toLowerCase() === "c" && activeView === "repeater") {
         e.preventDefault();
         void handleCopyImage();
-      } else if (e.shiftKey && e.key.toLowerCase() === "s") {
+      } else if (e.shiftKey && e.key.toLowerCase() === "s" && activeView === "repeater") {
         e.preventDefault();
         void handleExportImage();
       }

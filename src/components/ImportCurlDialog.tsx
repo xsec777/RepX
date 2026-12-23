@@ -13,7 +13,7 @@ interface ImportCurlDialogProps {
 const PLACEHOLDER = `curl 'https://target.com/api/user?id=1' \\
   -H 'Content-Type: application/json' \\
   -H 'Cookie: sid=xxx' \\
-  --data-raw '{"name":"ly1"}'`;
+  --data-raw '{"name":"demo"}'`;
 
 // 导入 cURL：粘命令 → 拆成 方法/URL/头/Body → 回填左侧编辑器
 export function ImportCurlDialog(props: ImportCurlDialogProps) {

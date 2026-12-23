@@ -1,0 +1,10 @@
+# Third-Party Notices & Upstream Attribution
+
+RepX incorporates ideas, interface patterns, and rule definitions from the following open-source projects:
+
+- **FallenPack** — https://github.com/luoye-di/FallenPack  
+  Copyright (c) 2026 FallenPack  
+  Used as the initial upstream reference for the desktop HTTP repeater interface and layout.
+
+- **HaE (Highlighter and Extractor)** — https://github.com/gh0stkey/HaE  
+  RepX bundles a subset of detection rules adapted from Burp HaE 3.3.4 (`src/lib/haeRules.json`, 38 defined / 36 enabled by default).

@@ -12,7 +12,7 @@
     "core:default",
     "core:window:allow-start-dragging",
     "core:window:allow-set-theme",
-    "dialog:allow-message",
+    "dialog:allow-open",
     "dialog:allow-save"
   ]
 }

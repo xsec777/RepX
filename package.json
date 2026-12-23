@@ -3,9 +3,21 @@
   "private": true,
   "version": "1.0.0",
   "description": "RepX - 下一代轻量级 AI-Native HTTP 重放与流量审计工作台",
+  "license": "MIT",
+  "author": "RepX Contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xsec777/RepX.git"
+  },
+  "homepage": "https://github.com/xsec777/RepX#readme",
+  "bugs": {
+    "url": "https://github.com/xsec777/RepX/issues"
+  },
+  "keywords": ["http", "repeater", "security", "tauri", "mcp", "ai-agent", "pentest"],
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import type { HistoryDetail, HistoryRowSummary, Theme } from "../types";
-import { getHistoryPacket, queryProjectHistory } from "../lib/api";
+import { getHistoryPacket, queryProjectHistory, resetCookies } from "../lib/api";
 import { cx, formatBytes, methodColor, statusColor } from "../lib/utils";
 import { CodeEditor } from "./CodeEditor";
 import { IconSearch } from "./Icons";
@@ -31,24 +32,47 @@ export function HistoryView({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setLoading(true);
     try {
       const rows = await queryProjectHistory({ limit: 500 });
       setItems(rows);
-      if (rows.length > 0 && selectedId === null) {
-        setSelectedId(rows[rows.length - 1].id);
+      if (rows.length > 0) {
+        setSelectedId((prev) => (prev === null ? rows[rows.length - 1].id : prev));
       }
     } catch (e) {
       console.error("加载历史失败:", e);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadHistory();
-  }, []);
+    void loadHistory();
+  }, [loadHistory]);
+
+  // 监听后端 REST / 发包写入事件，自动刷新流量历史表
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    void listen<number>("repx://history-updated", () => {
+      void loadHistory();
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      unlisten?.();
+    };
+  }, [loadHistory]);
+
+  const handleResetCookies = async () => {
+    try {
+      await resetCookies();
+      onNotify?.("已清空当前项目的 Cookie Jar");
+    } catch (e) {
+      console.error("清空 Cookie Jar 失败:", e);
+      onNotify?.("清空 Cookie Jar 失败");
+    }
+  };
 
   // 监听选中的包变化，加载详情
   useEffect(() => {
@@ -94,7 +118,7 @@ export function HistoryView({
   // 全局快捷键 Ctrl+R 发送到工作台
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R")) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "r") {
         if (detail) {
           e.preventDefault();
           onSendToRepeater(detail.requestRaw, `${detail.method} ${detail.path}`);
@@ -182,6 +206,13 @@ export function HistoryView({
           >
             {loading ? "刷新中..." : "刷新列表"}
           </button>
+          <button
+            onClick={() => void handleResetCookies()}
+            className="rounded border border-ink-500 bg-ink-700 px-2.5 py-1 font-mono text-xs text-fg-dim hover:bg-ink-600 hover:text-fg-main"
+            title="清空当前项目的本地 Cookie Jar"
+          >
+            清空 Cookies
+          </button>
         </div>
 
         <div className="flex items-center gap-3">
@@ -209,7 +240,7 @@ export function HistoryView({
               <tr>
                 <th className="w-14 px-3 py-1.5">#</th>
                 <th className="w-24 px-2 py-1.5">时间</th>
-                <th className="w-18 px-2 py-1.5">Method</th>
+                <th className="w-[72px] px-2 py-1.5">Method</th>
                 <th className="w-48 px-2 py-1.5">Host</th>
                 <th className="px-2 py-1.5">Path</th>
                 <th className="w-16 px-2 py-1.5 text-center">Status</th>
@@ -296,7 +327,7 @@ export function HistoryView({
                 <div className="flex-1 overflow-hidden">
                   <CodeEditor
                     value={detail.requestRaw}
-                    language="http"
+                    language="fp-http"
                     readOnly={true}
                     fontSize={fontSize}
                     fontFamily={fontFamily}
@@ -325,7 +356,7 @@ export function HistoryView({
                 <div className="flex-1 overflow-hidden">
                   <CodeEditor
                     value={responseRawText}
-                    language="http"
+                    language="fp-http"
                     readOnly={true}
                     fontSize={fontSize}
                     fontFamily={fontFamily}

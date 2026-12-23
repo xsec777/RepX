@@ -6,13 +6,14 @@ cd /d "%~dp0"
 :: 本机工具链路径不入库，放在 dev-env.local.bat 里（已在 .gitignore 中忽略）
 if exist "dev-env.local.bat" call "dev-env.local.bat"
 
+:menu
 cls
 echo =====================================================================
 echo    ____             _  __
 echo   / __ \___  ____  ^| ^|/ /    RepX (Repeater-X)
 echo  / /_/ / _ \/ __ \ ^|   /     下一代轻量级 AI-Native HTTP 重放工作台
 echo / _, _/  __/ /_/ //   ^|      REST API: 127.0.0.1:18080 · MCP stdio
-echo/_/ ^|_^|\___/ .___//_/^|_^|      Rust + Tauri 2.0 + React 18 + Monaco
+echo  /_/ ^|_^|\___/ .___//_/^|_^|      Rust + Tauri 2.0 + React 18 + Monaco
 echo          /_/
 echo =====================================================================
 echo.
@@ -34,6 +35,10 @@ if "%choice%"=="3" goto run_exe
 if "%choice%"=="4" goto run_mcp
 if "%choice%"=="5" goto run_install
 if "%choice%"=="0" exit /b 0
+echo.
+echo [!] 无效选项 "%choice%"，请重新输入。
+pause
+goto :menu
 
 :run_dev
 echo.
@@ -49,11 +54,14 @@ echo [*] 正在编译构建独立单文件 EXE (首次构建 Rust 底层需耗�
 npx tauri build --no-bundle
 if exist "src-tauri\target\x86_64-pc-windows-gnu\release\repx.exe" (
     copy /y "src-tauri\target\x86_64-pc-windows-gnu\release\repx.exe" "RepX.exe" >nul
-    copy /y "src-tauri\target\x86_64-pc-windows-gnu\release\WebView2Loader.dll" "WebView2Loader.dll" >nul
-)
-if exist "src-tauri\target\release\repx.exe" (
+    if exist "src-tauri\target\x86_64-pc-windows-gnu\release\WebView2Loader.dll" (
+        copy /y "src-tauri\target\x86_64-pc-windows-gnu\release\WebView2Loader.dll" "WebView2Loader.dll" >nul
+    )
+) else if exist "src-tauri\target\release\repx.exe" (
     copy /y "src-tauri\target\release\repx.exe" "RepX.exe" >nul
-    copy /y "src-tauri\target\release\WebView2Loader.dll" "WebView2Loader.dll" >nul
+    if exist "src-tauri\target\release\WebView2Loader.dll" (
+        copy /y "src-tauri\target\release\WebView2Loader.dll" "WebView2Loader.dll" >nul
+    )
 )
 if exist "RepX.exe" (
     echo.
@@ -71,9 +79,13 @@ if exist "RepX.exe" (
     echo.
     echo [*] 正在直接运行 RepX.exe ...
     start "" "RepX.exe"
+) else if exist "src-tauri\target\x86_64-pc-windows-gnu\release\repx.exe" (
+    echo.
+    echo [*] 正在直接运行已编译的 RepX 客户端 (gnu target)...
+    start "" "src-tauri\target\x86_64-pc-windows-gnu\release\repx.exe"
 ) else if exist "src-tauri\target\release\repx.exe" (
     echo.
-    echo [*] 正在直接运行已编译的 RepX 单文件客户端...
+    echo [*] 正在直接运行已编译的 RepX 客户端...
     start "" "src-tauri\target\release\repx.exe"
 ) else (
     echo.
@@ -83,19 +95,22 @@ if exist "RepX.exe" (
 goto end
 
 :run_mcp
+echo.
+echo [提示] Release 桌面二进制启用 windows_subsystem="windows"，建议在 MCP 客户端
+echo        （如 Claude Desktop / Cursor）的 stdio 配置中直接挂载，而非手动交互输入。
 if exist "RepX.exe" (
-    echo.
-    echo [*] 正在以 MCP stdio 模式启动 RepX (等待 JSON-RPC 2.0 输入)...
+    echo [*] 正在以 MCP stdio 模式启动 RepX (独立临时数据库)...
     "RepX.exe" --mcp
+) else if exist "src-tauri\target\x86_64-pc-windows-gnu\release\repx.exe" (
+    echo [*] 正在以 MCP stdio 模式启动 RepX (gnu target)...
+    "src-tauri\target\x86_64-pc-windows-gnu\release\repx.exe" --mcp
 ) else if exist "src-tauri\target\release\repx.exe" (
-    echo.
-    echo [*] 正在以 MCP stdio 模式启动 RepX (等待 JSON-RPC 2.0 输入)...
+    echo [*] 正在以 MCP stdio 模式启动 RepX...
     "src-tauri\target\release\repx.exe" --mcp
 ) else (
-    echo.
-    echo [*] 正在通过 cargo 运行 MCP 模式...
+    echo [*] 未找到已编译二进制，正在通过 cargo 启动 (需先完成前端 npm run build)...
     cd src-tauri
-    cargo run --release -- --mcp
+    cargo run --release --features custom-protocol -- --mcp
     cd ..
 )
 goto end

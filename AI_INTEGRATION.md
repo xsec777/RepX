@@ -1,112 +1,103 @@
-# RepX AI 与自动化程序接入指南
+# RepX AI 集成指南（REST API & MCP stdio）
 
-本文档介绍如何将 **RepX** 作为极速发包引擎与流量审计后端，无缝接入各类大语言模型 Agent（Claude Desktop、Cursor、ZCode、Windsurf）以及 Python 渗透测试自动化脚本。
+RepX 提供两种面向 AI Agent 与自动化脚本的接入通道：
 
----
+| 通道 | 地址 / 启动方式 | 数据库共享语义 | 实时刷新桌面 UI |
+| --- | --- | --- | --- |
+| **本地 REST API** | `http://127.0.0.1:18080`（被占用时自动尝试 `18080..=18099`） | **共享桌面端当前活跃 `.repx` 项目** | 是（广播 `repx://history-updated`，History 视图已监听） |
+| **原生 MCP stdio** | `RepX.exe --mcp`（JSON-RPC 2.0，协议 `2024-11-05`） | **独立临时 SQLite 数据库**（`%TEMP%\repx_temp_*.repx`），不与已打开的 GUI 共享 | 否 |
 
-## 模式一：作为 MCP Server 接入（推荐用于大模型 Agent）
-
-RepX 内置原生的 Model Context Protocol（MCP）stdio JSON-RPC 2.0 服务端。AI Agent 调用 RepX 工具发包时，底层会自动落库到 RepX 当前项目的 SQLite 数据库中，完全解耦且零 Token 污染。
-
-### 1. 编译生成二进制
-确保已编译出 `repx.exe`：
-```bash
-cd <你的 RepX 目录>
-npm run tauri build -- --no-bundle
-```
-产物位置：`<你的 RepX 目录>\src-tauri\target\release\repx.exe`。
-
-### 2. 宿主 Agent 配置文件
-
-#### (1) Claude Desktop (`claude_desktop_config.json`)
-文件路径：`%APPDATA%\Claude\claude_desktop_config.json`
-```json
-{
-  "mcpServers": {
-    "repx": {
-      "command": "<RepX目录>\\src-tauri\\target\\release\\repx.exe",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-#### (2) Cursor (`.cursor/mcp.json` 或 Settings -> MCP)
-```json
-{
-  "mcpServers": {
-    "repx": {
-      "command": "<RepX目录>\\src-tauri\\target\\release\\repx.exe",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-#### (3) ZCode 插件或自定义 MCP 配置
-```json
-{
-  "name": "repx",
-  "command": "<RepX目录>\\src-tauri\\target\\release\\repx.exe",
-  "args": ["--mcp"]
-}
-```
-
-### 3. AI 可用的 4 个原子工具
-
-| 工具名称 | 作用 | 核心参数 |
-|---|---|---|
-| `repx_send_packet` | 发送原始 Burp 格式 HTTP 报文，自动持久化入库，并返回安全截断摘要（防 Token 爆炸） | `raw_http` (必填), `timeout_ms` (可选) |
-| `repx_get_history` | 调阅当前项目历史流量列表（精简表格行，极低 Token 消耗） | `limit`, `offset`, `host`, `status`, `search` |
-| `repx_get_packet` | 获取指定历史数据包的完整原始 Request 与 Response 元数据 | `id` (必填) |
-| `repx_get_packet_body` | 针对大响应进行切片调阅或定向关键词搜索 | `id` (必填), `offset`, `limit`, `search` |
+> [!WARNING]
+> **本地安全说明**：当前版本本地 REST API 绑定回环地址 `127.0.0.1`，但尚未启用鉴权 Token 且启用了宽松 CORS。请勿将端口暴露或转发至非可信网络，详见 [`SECURITY.md`](./SECURITY.md)。
 
 ---
 
-## 模式二：本地 HTTP REST API（用于 Python 脚本与自动化流水线）
+## 一、本地 REST API（推荐用于人机协同）
 
-当你启动 RepX 桌面端客户端时，后台会自动监听本地回环地址：
-`http://127.0.0.1:18080`
+### 端点一览
 
-### Python 自动化发包与联动示例
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `POST` | `/api/packet/send` | 发送原始 HTTP 报文并全量落库，返回截断摘要 |
+| `GET` | `/api/history` | 查询流量历史元数据列表（按 `id ASC` 升序） |
+| `GET` | `/api/packet/:id` | 获取指定 ID 的完整原始请求与响应元数据 |
+| `GET` | `/api/packet/:id/body` | 按字节偏移切片/关键词搜索响应体（`limit` 上限 `50000`） |
+| `GET` | `/api/project/status` | 查询当前桌面端活跃项目信息 |
+
+### 1. 发送报文：`POST /api/packet/send`
+
+```json
+{
+  "raw_http": "GET /api/health HTTP/1.1\nHost: example.com\nAccept: application/json\n\n",
+  "timeout_ms": 30000
+}
+```
+
+响应体超过 `2000` 字节时，`body_preview` 会按 UTF-8 字符边界安全截断，完整内容仍全量存入 SQLite。
+
+### 2. 查询历史：`GET /api/history`
+
+可选查询参数：`limit`（默认 `200`）、`offset`、`host`、`status`、`search`。
+
+返回示例：
+```json
+{
+  "total": 2,
+  "items": [ ... ]
+}
+```
+> 注：`total` 字段表示**本次返回切片的条数**（受 `limit` 截断影响），并非全库总行数。
+
+### 3. 切片读取响应体：`GET /api/packet/:id/body`
+
+可选查询参数：`offset`（UTF-8 **字节偏移量**，默认 `0`，自动对齐字符边界）、`limit`（最大 `50000` 字节，默认 `2000`）、`search`（关键字）。
+
+### Python 调用示例
 
 ```python
 import requests
 
-REPX_API = "http://127.0.0.1:18080/api"
+BASE = "http://127.0.0.1:18080"
 
-# 1. 发送原始数据包 (就像在 Burp Repeater 点击发送一样)
-raw_packet = """POST /api/user/query HTTP/1.1
-Host: api.target.com
-Content-Type: application/json
-Authorization: Bearer my_token
-
-{"id": 1001, "role": "admin"}
-"""
+status = requests.get(f"{BASE}/api/project/status", timeout=5).json()
+print("Active project:", status["project"])
 
 resp = requests.post(
-    f"{REPX_API}/packet/send",
-    json={"raw_http": raw_packet, "timeout_ms": 10000}
-)
-result = resp.json()
+    f"{BASE}/api/packet/send",
+    json={"raw_http": "GET / HTTP/1.1\nHost: example.com\n\n"},
+    timeout=30,
+).json()
+print("Saved packet ID:", resp["id"], "HTTP:", resp["status"])
 
-print(f"[*] 发包完成! 历史包序号: #{result['id']}")
-print(f"[*] 状态码: {result['status']}, 耗时: {result['durationMs']}ms, 大小: {result['length']} 字节")
-print(f"[*] 响应预览:\n{result['bodyPreview']}")
-
-# 2. 查询刚才发出的包 (也可以按状态码检索 500 报错)
-history_resp = requests.get(f"{REPX_API}/history?status=200&limit=5")
-print(f"[*] 最近 200 历史总数: {history_resp.json()['total']}")
-
-# 3. 按 ID 调阅完整数据包
-packet_detail = requests.get(f"{REPX_API}/packet/{result['id']}").json()
-print(f"[*] 完整响应头: {packet_detail['responseHeaders']}")
+hist = requests.get(f"{BASE}/api/history", params={"limit": 5}, timeout=5).json()
+print("Returned items:", hist["total"], "Keys:", list(hist.keys()))
 ```
 
 ---
 
-## 优势与总结
+## 二、原生 MCP stdio Server（`--mcp`）
 
-1. **共享流量黑板**：脚本或 AI 发送的每一个请求，都会即时在 RepX 桌面端的 **「历史流量 (History)」** 表格中高亮跳出；
-2. **人工一键复现**：你在桌面上看到 AI 发出的异常包，按下 **`Ctrl+R`** 瞬间克隆到工作台精调重发；
-3. **零串库风险**：开工前在桌面端切换或新建一个 `.repx` 专属项目，所有脚本与 AI 发送的数据均物理隔离在该项目数据库中。
+### 标准客户端配置（`mcpServers`）
+
+> [!NOTE]
+> Release 构建的 Windows 桌面二进制默认使用 `windows_subsystem = "windows"`，适合直接由 MCP 宿主进程通过 stdio 管道拉起；若需查看控制台交互请使用开发构建或调试管道。
+
+```json
+{
+  "mcpServers": {
+    "repx": {
+      "command": "path/to/RepX.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+### 提供工具列表
+
+| 工具名 | 参数 | 返回说明 |
+| --- | --- | --- |
+| `repx_send_packet` | `raw_http`（必填）, `timeout_ms` | 发送原始 HTTP 报文并存入当前 MCP 会话临时库，返回 UTF-8 安全截断摘要 |
+| `repx_get_history` | `limit`（默认 `200`）, `offset`, `host`, `status`, `search` | 返回 `{"total": N, "history": [...]}`（注意键名为 `history`，而 REST API 为 `items`） |
+| `repx_get_packet` | `id`（必填） | 返回完整原始请求与响应元数据 |
+| `repx_get_packet_body` | `id`（必填）, `offset`（字节偏移，默认 `0`）, `limit`（上限 `50000`）, `search` | 按 UTF-8 字符边界切片或关键词检索响应体 |

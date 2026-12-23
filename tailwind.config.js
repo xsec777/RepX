@@ -6,6 +6,7 @@ export default {
       colors: {
         // 全部走 CSS 变量（RGB 三元组）
         ink: {
+          950: "rgb(var(--ink-950) / <alpha-value>)",
           900: "rgb(var(--ink-900) / <alpha-value>)",
           800: "rgb(var(--ink-800) / <alpha-value>)",
           700: "rgb(var(--ink-700) / <alpha-value>)",
@@ -15,10 +16,12 @@ export default {
         },
         fg: {
           DEFAULT: "rgb(var(--fg) / <alpha-value>)",
+          main: "rgb(var(--fg) / <alpha-value>)",
           dim: "rgb(var(--fg-dim) / <alpha-value>)",
           mute: "rgb(var(--fg-mute) / <alpha-value>)",
         },
         accent: {
+          DEFAULT: "rgb(var(--accent) / <alpha-value>)",
           green: "rgb(var(--accent-green) / <alpha-value>)",
           greenSoft: "rgb(var(--accent-green-soft) / <alpha-value>)",
           orange: "rgb(var(--accent-orange) / <alpha-value>)",

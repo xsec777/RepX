@@ -77,7 +77,7 @@ export function SettingsDialog({ settings, onSave, onLiveChange, onClose }: Sett
             </div>
           </Field>
 
-          <Field label="主题" hint="暗色：VS Code 深灰；亮色：参考图那套白底（#FBFBFB / #000075 头名 / #ED1C24 强调）。顶栏也能一键切">
+          <Field label="主题" hint="暗色：VS Code 深灰；亮色：高对比白底。顶栏可一键切换">
             <div className="flex gap-2">
               {(["dark", "light"] as const).map((theme) => (
                 <button
@@ -176,7 +176,7 @@ export function SettingsDialog({ settings, onSave, onLiveChange, onClose }: Sett
               className="h-3.5 w-3.5 accent-[#2E7D32]"
             />
             <span className="font-mono text-[12px] text-fg-dim">
-              HaE 规则高亮（敏感信息 / 指纹 / 疑似漏洞，共 38 条，规则来自 Burp HaE 3.3.4）
+              HaE 规则高亮（敏感信息 / 指纹 / 疑似漏洞，内置 38 条 / 默认启用 36 条，源自 Burp HaE 3.3.4）
             </span>
           </label>
 

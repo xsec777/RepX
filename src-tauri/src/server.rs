@@ -174,9 +174,14 @@ pub async fn execute_raw_packet(
 
     let is_truncated = body_text.len() > SAFE_TRUNCATE_LEN;
     let body_preview = if is_truncated {
+        let mut end = SAFE_TRUNCATE_LEN.min(body_text.len());
+        while end > 0 && !body_text.is_char_boundary(end) {
+            end -= 1;
+        }
         format!(
-            "{}\n\n... [截断: 显示前 2000 / {} 字节，完整数据已全量落库]",
-            &body_text[..SAFE_TRUNCATE_LEN],
+            "{}\n\n... [截断: 显示前 {} / {} 字节，完整数据已全量落库]",
+            &body_text[..end],
+            end,
             total_len
         )
     } else {
@@ -365,7 +370,7 @@ pub async fn run_mcp_stdio_loop(state: Arc<AppState>) {
                             "inputSchema": {
                                 "type": "object",
                                 "properties": {
-                                    "limit": { "type": "number", "description": "返回条数限制 (默认 20)" },
+                                    "limit": { "type": "number", "description": "返回条数限制 (默认 200)" },
                                     "offset": { "type": "number", "description": "偏移起始位置" },
                                     "host": { "type": "string", "description": "按 Host 主机过滤" },
                                     "status": { "type": "number", "description": "按状态码过滤" },
@@ -391,8 +396,8 @@ pub async fn run_mcp_stdio_loop(state: Arc<AppState>) {
                                 "type": "object",
                                 "properties": {
                                     "id": { "type": "number", "description": "流量包序号 ID" },
-                                    "offset": { "type": "number", "description": "字符偏移量 (默认 0)" },
-                                    "limit": { "type": "number", "description": "切片长度 (默认 2000)" },
+                                    "offset": { "type": "number", "description": "UTF-8 字节偏移量 (默认 0，自动对齐字符边界)" },
+                                    "limit": { "type": "number", "description": "切片最大字节长度 (默认 2000，上限 50000)" },
                                     "search": { "type": "string", "description": "搜索关键词" }
                                 },
                                 "required": ["id"]
@@ -483,7 +488,7 @@ async fn handle_mcp_tool_call(state: &AppState, name: &str, args: &Value) -> Res
         "repx_get_packet_body" => {
             let id = args.get("id").and_then(|v| v.as_i64()).ok_or("缺少 id 参数")?;
             let offset = args.get("offset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
-            let limit = args.get("limit").and_then(|v| v.as_u64()).unwrap_or(2000) as usize;
+            let limit = args.get("limit").and_then(|v| v.as_u64()).unwrap_or(2000).min(50000) as usize;
             let search = args.get("search").and_then(|v| v.as_str());
             let slice = state.active_db().get_packet_body_slice(id, offset, limit, search)?.ok_or_else(|| format!("未找到 ID 为 #{id} 的报文"))?;
             Ok(json!(slice))

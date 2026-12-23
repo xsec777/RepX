@@ -378,7 +378,7 @@ function MarkInfoPanel(props: {
       <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
         <p className="font-mono text-[12px] text-fg-mute">没有规则命中</p>
         <p className="font-mono text-[10.5px] text-fg-mute/60">
-          规则集与 Burp HaE 3.3.4 一致，共 38 条 · 请求和响应两侧都算
+          规则集源自 Burp HaE 3.3.4（内置 38 条 / 默认启用 36 条）· 请求和响应两侧均参与匹配
         </p>
       </div>
     );

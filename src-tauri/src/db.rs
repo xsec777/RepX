@@ -478,18 +478,33 @@ impl ProjectDb {
             None => return Ok(None),
         };
 
+        let floor_char_boundary = |s: &str, mut idx: usize| -> usize {
+            idx = idx.min(s.len());
+            while idx > 0 && !s.is_char_boundary(idx) {
+                idx -= 1;
+            }
+            idx
+        };
+        let ceil_char_boundary = |s: &str, mut idx: usize| -> usize {
+            idx = idx.min(s.len());
+            while idx < s.len() && !s.is_char_boundary(idx) {
+                idx += 1;
+            }
+            idx
+        };
+
         let (final_offset, slice_len, content, is_truncated) = if let Some(kw) = search_kw {
             if let Some(pos) = body.to_lowercase().find(&kw.to_lowercase()) {
-                let start = pos.saturating_sub(200);
-                let end = (start + limit).min(body.len());
+                let start = floor_char_boundary(&body, pos.saturating_sub(200));
+                let end = ceil_char_boundary(&body, start.saturating_add(limit));
                 let slice = &body[start..end];
                 (start, slice.len(), slice.to_string(), end < body.len())
             } else {
                 (0, 0, format!("未在响应体中找到关键词: {kw}"), false)
             }
         } else {
-            let start = offset.min(body.len());
-            let end = (start + limit).min(body.len());
+            let start = floor_char_boundary(&body, offset);
+            let end = ceil_char_boundary(&body, start.saturating_add(limit));
             let slice = &body[start..end];
             (start, slice.len(), slice.to_string(), end < body.len())
         };
